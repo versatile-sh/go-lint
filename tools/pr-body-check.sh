@@ -6,7 +6,7 @@ title=${PR_TITLE:-}
 commits=${PR_COMMITS:-0}
 changed=${CHANGED_FILES:-}
 cla=''
-protected_re='^(mise\.toml|golangci/shared\.yml|\.golangci(-fast)?\.yml|\.revive\.toml|LICENSE)'
+protected_re='^(mise\.toml|golangci/shared\.yml|\.golangci(-fast)?\.yml|\.revive\.toml|LICENSE|\.github/|tools/)'
 fail=0
 
 refuse() { echo "::error::$1" >&2; fail=1; }
