@@ -14,7 +14,7 @@
     "safe fixes only",
     "go run, no install"
   ],
-  "heroLabel": "go-lint: one lint kit for every Go repository. The same rules, the same config, checked the same way everywhere.",
+  "heroLabel": "go-lint: One lint kit for every Go repository. The same rules, the same config, checked the same way everywhere.",
   "sections": [
     [
       "what-it-is",
@@ -212,5 +212,15 @@
         }
       ]
     }
-  ]
+  ],
+  "clay": {
+    "accent": "lime",
+    "scene": "scene-funnel",
+    "lines": [
+      "One lint kit for"
+    ],
+    "last": "every Go repository.",
+    "say": "The same rules, the same config, checked the same way everywhere."
+  },
+  "look": "clay.mjs"
 }
