@@ -14,7 +14,7 @@
     "safe fixes only",
     "go run, no install"
   ],
-  "heroLabel": "go-lint: one lint kit for every Go repository. The same rules, the same config, checked the same way everywhere.",
+  "heroLabel": "go-lint: One lint kit for every Go repository. The same rules, the same config, checked the same way everywhere.",
   "sections": [
     [
       "what-it-is",
@@ -73,68 +73,160 @@
   ],
   "diagrams": [
     {
-      "slug": "gate",
-      "kind": "pipeline",
-      "why": "The check is three ordered steps of one command, and each one fails the build on its own, so a pipeline is its real shape.",
-      "label": "How go-lint runs. Your repository's check command calls vlint, pinned in mise.toml, in three steps. First vlint golangci -check builds .golangci.yml from the shared config plus your overlay and fails when the committed file drifts. Then vlint ./... runs the seven analyzers: layout, clockseam, envroot, errstring, noskipenv, doccomment and adrref. Last, golangci-lint runs with the generated config. Any step that finds something fails the check.",
-      "gap": 96,
-      "cards": [
+      "slug": "system",
+      "kind": "flow",
+      "why": "Every tier reads a config that vlint golangci generates from one shared file.",
+      "says": [
+        "One rulebook, ",
+        "three depths."
+      ],
+      "lede": "vlint writes the lint configs from one shared file and your small overlay. The same rules then run on commit, on push and in full.",
+      "label": "How go-lint works. The shared config lives in the go-lint module; a repository adds only an overlay in lint/golangci.local.yml and pins the vlint version in mise.toml. vlint golangci writes .revive.toml, .golangci-fast.yml and .golangci.yml, and with -check fails when a committed file differs. On commit, vlint fast runs goimports and revive on the staged files. On push, vlint changed runs the analyzers and the fast golangci-lint preset on changed packages. In full, vlint ./... and golangci-lint run check everything.",
+      "zones": [
         {
-          "title": "1 config",
-          "sub": "vlint golangci -check",
-          "rows": [
-            "shared.yml",
-            "+ your overlay",
-            ".golangci.yml",
-            [
-              "fails on drift",
-              "accent"
-            ]
+          "label": "go-lint module",
+          "nodes": [
+            "shared"
           ]
         },
         {
-          "title": "2 analyzers",
-          "sub": "vlint ./...",
-          "weight": 1.15,
+          "label": "Your repository",
           "rows": [
-            [
-              "layout",
-              "accent"
+            2,
+            3
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "nodes": [
+            {
+              "id": "shared",
+              "icon": "book",
+              "title": "shared.yml",
+              "sub": "one set of rules for everyone",
+              "code": true
+            },
+            {
+              "id": "overlay",
+              "icon": "pencil",
+              "title": "golangci.local.yml",
+              "sub": "the few rules a repository adds",
+              "code": true,
+              "tone": "strong"
+            },
+            {
+              "id": "pin",
+              "icon": "pin",
+              "title": "mise.toml",
+              "sub": "pins the version of vlint",
+              "code": true
+            }
+          ]
+        },
+        {
+          "bar": {
+            "id": "gen",
+            "icon": "file-cog",
+            "title": "vlint golangci",
+            "sub": "writes the configs",
+            "notes": [
+              "generated, not hand edited",
+              "-check fails on drift"
             ],
-            "clockseam, envroot",
-            "errstring, noskipenv",
-            "doccomment, adrref"
+            "code": true
+          }
+        },
+        {
+          "nodes": [
+            {
+              "id": "revive",
+              "icon": "file-check",
+              "title": ".revive.toml",
+              "sub": "rules that need no type check",
+              "code": true
+            },
+            {
+              "id": "fastcfg",
+              "icon": "file-check",
+              "title": ".golangci-fast.yml",
+              "sub": "full config minus four heavy linters",
+              "code": true
+            },
+            {
+              "id": "fullcfg",
+              "icon": "file-check",
+              "title": ".golangci.yml",
+              "sub": "every shared linter and your overlay",
+              "code": true
+            }
           ]
         },
         {
-          "title": "3 linters",
-          "sub": "golangci-lint run",
-          "rows": [
-            "stock linters",
-            "generated config",
-            [
-              "errorlint, fmt",
-              "muted"
-            ]
+          "nodes": [
+            {
+              "id": "fast",
+              "icon": "zap",
+              "title": "vlint fast",
+              "sub": "on commit: goimports and revive",
+              "code": true
+            },
+            {
+              "id": "changed",
+              "icon": "git-commit",
+              "title": "vlint changed",
+              "sub": "on push: changed packages only",
+              "code": true
+            },
+            {
+              "id": "full",
+              "icon": "list-checks",
+              "title": "golangci-lint run",
+              "sub": "full run, beside vlint ./...",
+              "code": true,
+              "tone": "accent"
+            }
           ]
         }
       ],
-      "arrows": [
+      "edges": [
         {
-          "label": "in sync",
-          "accent": true
+          "from": "shared",
+          "to": "gen"
         },
         {
-          "label": "clean",
-          "accent": true
+          "from": "overlay",
+          "to": "gen"
+        },
+        {
+          "from": "pin",
+          "to": "gen"
+        },
+        {
+          "from": "gen",
+          "to": "revive"
+        },
+        {
+          "from": "gen",
+          "to": "fastcfg"
+        },
+        {
+          "from": "gen",
+          "to": "fullcfg"
+        },
+        {
+          "from": "revive",
+          "to": "fast"
+        },
+        {
+          "from": "fastcfg",
+          "to": "changed"
+        },
+        {
+          "from": "fullcfg",
+          "to": "full"
         }
-      ],
-      "footer": {
-        "title": "mise run check",
-        "sub": "any finding fails",
-        "under": 1,
-        "label": "one command"
-      }
+      ]
     },
     {
       "slug": "layout",
@@ -212,5 +304,15 @@
         }
       ]
     }
-  ]
+  ],
+  "clay": {
+    "accent": "lime",
+    "scene": "scene-funnel",
+    "lines": [
+      "One lint kit for"
+    ],
+    "last": "every Go repository.",
+    "say": "The same rules, the same config, checked the same way everywhere."
+  },
+  "look": "clay.mjs"
 }

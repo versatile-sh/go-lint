@@ -1,7 +1,9 @@
 <p align="center">
   <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/banner-hero-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/assets/banner-hero-phone-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-hero-dark.svg">
-    <img src="docs/assets/banner-hero-light.svg" alt="go-lint: one lint kit for every Go repository. The same rules, the same config, checked the same way everywhere." width="100%">
+    <img src="docs/assets/banner-hero-light.svg" alt="go-lint: One lint kit for every Go repository. The same rules, the same config, checked the same way everywhere." width="100%">
   </picture>
 </p>
 
@@ -43,22 +45,24 @@ go-lint is a versioned Go module with one command, `vlint`. A repository pins it
   <img src="docs/assets/section-how-it-works-light.svg" alt="How it works" width="100%">
 </picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-gate-dark.svg">
-  <img src="docs/assets/diagram-gate-light.svg" alt="How go-lint runs. Your repository&#x27;s check command calls vlint through go run at a pinned version, in three steps. First vlint golangci -check builds .golangci.yml from the shared config plus your overlay and fails when the committed file drifts. Then vlint ./... runs the seven analyzers: layout, clockseam, envroot, errstring, noskipenv, doccomment and adrref. Last, golangci-lint runs with the generated config. Any step that finds something fails the check." width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/diagram-system-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/assets/diagram-system-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-system-dark.svg">
+    <img src="docs/assets/diagram-system-light.svg" alt="How go-lint works. The shared config lives in the go-lint module; a repository adds only an overlay in lint/golangci.local.yml and pins the vlint version in mise.toml. vlint golangci writes .revive.toml, .golangci-fast.yml and .golangci.yml, and with -check fails when a committed file differs. On commit, vlint fast runs goimports and revive on the staged files. On push, vlint changed runs the analyzers and the fast golangci-lint preset on changed packages. In full, vlint ./... and golangci-lint run check everything." width="100%">
+  </picture>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-layout-dark.svg">
   <img src="docs/assets/diagram-layout-light.svg" alt="The folder layout the layout analyzer enforces. app and cmd are the composition root: configuration, wiring and the real clock; only they may import everything. service holds the operations over core and ports, next to the adapters, one folder per driver such as store and server. core holds pure rules with no I/O. port is the contract: interfaces, sentinel errors and the coded error type. schema and api hold the contract data. Each layer imports only the layers below it." width="100%">
 </picture>
 
-1. The repository's `mise run check` calls `vlint`, pinned in its `mise.toml`.
-2. `vlint golangci -check` regenerates the three config files in memory and fails when one differs from the committed file.
-3. `vlint ./...` runs the analyzers over every package, test files included where a rule covers them.
-4. `golangci-lint run ./...` runs the stock linters with the generated config.
-
-That is the **full** tier. Two lighter tiers run in the git hooks: `vlint fast` on commit and `vlint changed` on push (see "The three tiers" below).
+1. `vlint golangci` writes the three configs from `shared.yml` and your `golangci.local.yml`; with `-check` it fails when a committed one differs.
+2. On commit, `vlint fast` runs goimports and revive on the staged files, with `.revive.toml`.
+3. On push, `vlint changed` runs the analyzers and `golangci-lint` with `.golangci-fast.yml` on the changed packages.
+4. In full, `vlint ./...` and `golangci-lint run ./...` check everything (see "The three tiers" below).
 
 <a id="quick-start"></a>
 
